@@ -1,0 +1,7 @@
+"DESCRIPTION","DURATION IN MS","NAME","PARENT SUITE","START TIME","STATUS","STOP TIME","SUB SUITE","SUITE","TEST CLASS","TEST METHOD"
+"","2912","get started link","firefox","2026-11-30","passed","2026-11-30","","example.spec.ts","",""
+"","2951","get started link","webkit","2026-11-30","passed","2026-11-30","","example.spec.ts","",""
+"","1463","has title","webkit","2026-11-30","passed","2026-11-30","","example.spec.ts","",""
+"","627","get started link","chromium","2026-11-30","passed","2026-11-30","","example.spec.ts","",""
+"","432","has title","chromium","2026-11-30","passed","2026-11-30","","example.spec.ts","",""
+"","2516","has title","firefox","2026-11-30","passed","2026-11-30","","example.spec.ts","",""
