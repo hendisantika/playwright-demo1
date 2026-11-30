@@ -98,7 +98,10 @@ Required repository secrets:
 |-------------------------|---------------------------------|
 | `AWS_ACCESS_KEY_ID`     | Upload report to S3             |
 | `AWS_SECRET_ACCESS_KEY` | Upload report to S3             |
-| `GH_TOKEN`              | Deploy report to GitHub Pages   |
+
+GitHub Pages deployment uses the built-in `GITHUB_TOKEN` (`permissions: contents: write`), so no personal access
+token is needed. If the repository restricts workflow permissions, enable **Settings → Actions → General → Workflow
+permissions → Read and write permissions**.
 
 ## Troubleshooting
 

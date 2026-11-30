@@ -113,6 +113,8 @@ jobs:
     if: always() && github.event_name != 'pull_request'
     needs: [ setup-and-run-tests ]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # push to gh-pages / allure-report branches with GITHUB_TOKEN
 
     steps:
       - uses: actions/checkout@v7
@@ -169,7 +171,7 @@ jobs:
       - name: Deploy report with history to gh-pages
         uses: peaceiris/actions-gh-pages@v4
         with:
-          personal_token: ${{ secrets.GH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_branch: gh-pages
           publish_dir: allure-history
           keep_files: false
@@ -177,7 +179,7 @@ jobs:
       - name: Deploy latest report to allure-report branch
         uses: peaceiris/actions-gh-pages@v4
         with:
-          personal_token: ${{ secrets.GH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_branch: allure-report
           publish_dir: ./allure-report
           keep_files: false
