@@ -139,14 +139,32 @@ jobs:
           ref: gh-pages
           path: gh-pages
 
+      # Same layout as simple-elf/allure-report-action, without its Docker image:
+      # gh-pages/<run_number>/ (last KEEP_REPORTS runs), gh-pages/last-history/, index.html -> latest
       - name: Build Allure report with history
-        uses: simple-elf/allure-report-action@v1.15
-        with:
-          allure_results: allure-results
-          gh_pages: gh-pages
-          allure_report: allure-report-history
-          allure_history: allure-history
-          keep_reports: 10
+        env:
+          KEEP_REPORTS: 10
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          mkdir -p allure-history
+          if [ -d gh-pages ]; then
+            rsync -a --exclude .git gh-pages/ allure-history/
+          fi
+          if [ -d allure-history/last-history ]; then
+            cp -r allure-history/last-history allure-results/history
+          fi
+
+          npx allure generate allure-results --clean -o allure-report
+
+          rm -rf "allure-history/${RUN_NUMBER}" allure-history/last-history
+          cp -r allure-report "allure-history/${RUN_NUMBER}"
+          cp -r allure-report/history allure-history/last-history
+
+          # Keep only the newest KEEP_REPORTS numbered report folders
+          find allure-history -mindepth 1 -maxdepth 1 -type d -regextype posix-extended -regex '.*/[0-9]+' -printf '%f\n' \
+            | sort -n | head -n -"${KEEP_REPORTS}" | xargs -r -I{} rm -rf "allure-history/{}"
+
+          echo "<meta http-equiv=\"refresh\" content=\"0; url=./${RUN_NUMBER}/index.html\">" > allure-history/index.html
 
       - name: Deploy report with history to gh-pages
         uses: peaceiris/actions-gh-pages@v4
@@ -154,9 +172,7 @@ jobs:
           personal_token: ${{ secrets.GH_TOKEN }}
           publish_branch: gh-pages
           publish_dir: allure-history
-
-      - name: Generate latest Allure report
-        run: npx allure generate allure-results --clean -o allure-report
+          keep_files: false
 
       - name: Deploy latest report to allure-report branch
         uses: peaceiris/actions-gh-pages@v4

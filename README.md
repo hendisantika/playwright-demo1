@@ -82,11 +82,15 @@ Each test run writes raw results to `allure-results/`. The Allure CLI requires J
 Workflow [`.github/workflows/allure.yml`](.github/workflows/allure.yml) runs on push / pull request to `main`/`master`
 and on manual dispatch:
 
-1. **setup-and-run-tests** – installs dependencies & browsers, runs the tests, uploads `allure-results` as artifacts.
-2. **generate-report** – merges results, pulls report history from S3, generates the Allure report and uploads it to
-   `s3://allure-reports212/report/<timestamp>/`. The report URL is written to the job summary.
-3. **deploy_to_github_page** – generates the Allure report and publishes it to the `gh-pages` and `allure-report`
-   branches.
+1. **setup-and-run-tests** – runs the tests in 3 parallel shards (`--shard=i/3`) and uploads each shard's
+   `allure-results` as an artifact.
+2. **generate-report** – merges shard results, pulls report history from S3, generates the Allure report and uploads
+   it to `s3://allure-reports212/report/<timestamp>/`. The report URL is written to the job summary.
+3. **deploy-to-github-pages** – merges shard results (no second test run), builds the report with history and
+   publishes it to the `gh-pages` branch (last 10 runs, `index.html` points to the latest) and the latest report to
+   the `allure-report` branch.
+
+The publish jobs are skipped on pull requests; tests still run. Concurrent runs on the same branch are cancelled.
 
 Required repository secrets:
 
